@@ -25,7 +25,7 @@ A solução é construída exclusivamente com tecnologias de código aberto (*op
 
 | Componente | Tecnologia | Função no Sistema |
 | :--- | :--- | :--- |
-| **Frontend & UI** | Next.js 14+ (App Router) + Tailwind CSS + shadcn/ui | Interface web responsiva, acessível e intuitiva para cadastro, auditoria e gráficos. |
+| **Frontend & UI** | Next.js 16+ (App Router) + Tailwind CSS + shadcn/ui | Interface web responsiva, acessível e intuitiva para cadastro, auditoria e gráficos. |
 | **Visualização Gráfica** | Recharts / Chart.js integrado a componentes React | Renderização interativa de gráficos do tipo Radar por nível e alertas visuais. |
 | **Backend & API** | Python 3.12+ com Django + API REST (Django Ninja / DRF) | Exposição de endpoints REST, orquestração de casos de uso e autenticação JWT. |
 | **Padrão Arquitetural** | Clean Architecture + DDD (*Domain-Driven Design*) | Separação estrita em 4 camadas com Domínio Rico em Python puro (*POPO*). |
