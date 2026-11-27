@@ -55,9 +55,10 @@ Este documento apresenta a modelagem de **Casos de Uso** do **Sistema Integrado 
 
 ## 3. Diagrama de Casos de Uso (Mermaid)
 
+### 3.1. Atores, Herança (RBAC), Acesso e Taxonomia CERNE
+
 ```mermaid
 flowchart LR
-    %% Atores Primarios
     subgraph AtoresPrimarios["Atores Primários"]
         direction TB
         A_User["Usuário Autenticado"]
@@ -72,92 +73,138 @@ flowchart LR
         A_Admin -->|"herda de"| A_Gest
     end
 
-    %% Fronteira do Sistema
-    subgraph Sistema["Sistema Integrado de Gerenciamento das Práticas CERNE"]
+    subgraph Sistema["Acesso e Taxonomia (V1)"]
         direction TB
+        UC01(["UC01 - Autenticar Usuário e Aplicar RBAC"])
+        UC02(["UC02 - Gerenciar Taxonomia CERNE Editável"])
+    end
 
-        subgraph Acesso["Acesso e Taxonomia (V1)"]
-            direction LR
-            UC01(["UC01 - Autenticar Usuário e Aplicar RBAC"])
-            UC02(["UC02 - Gerenciar Taxonomia CERNE Editável"])
-            UC11(["UC11 - Validar Cumulatividade e Tríade"])
-        end
+    S_Neon[("PostgreSQL (Neon)")]
 
-        subgraph Operacao["Registro de Ações, Evidências e TAGs (V1)"]
-            direction LR
-            UC03(["UC03 - Cadastrar e Manter Ação"])
-            UC08(["UC08 - Importar Ações em Lote via CSV"])
-            UC04(["UC04 - Validar Dados e Prevenir Duplicidade"])
-            UC05(["UC05 - Vincular Práticas-Chave (N:N e Transversalidade)"])
-            UC06(["UC06 - Sugerir Práticas via TAGs"])
-            UC07(["UC07 - Vincular Evidências Comprobatórias"])
-            UC17(["UC17 - Gerenciar Vocabulário de TAGs e Pesos"])
-        end
+    A_User --- UC01
+    A_Admin --- UC02
+    UC02 --- S_Neon
+```
 
-        subgraph Analise["Indicadores, Startups e Painéis (V1)"]
-            direction LR
-            UC09(["UC09 - Calcular Indicadores Atômicos"])
-            UC10(["UC10 - Aplicar Ponderação e Normalização"])
-            UC12(["UC12 - Calcular Matriz de Similaridade (Equação 1)"])
-            UC13(["UC13 - Gerenciar Startups e PDE"])
-            UC14(["UC14 - Registrar Monitoramento nos 5 Eixos"])
-            UC15(["UC15 - Consultar Painel, Alertas e Gráfico Radar"])
-            UC16(["UC16 - Exportar Relatórios Institucionais (PDF/CSV)"])
-        end
+### 3.2. Registro de Ações, Evidências, TAGs e Importação em Lote
 
-        subgraph PosV1["Ciclo Estendido (Pós-V1)"]
-            direction LR
-            UC18(["UC18 - Classificação por Rede Neural e Análise Preditiva"])
-            UC19(["UC19 - Operar Módulos Avançados, MAKERBot e Multi-Incubadora"])
-        end
+```mermaid
+flowchart LR
+    subgraph Atores["Atores Primários"]
+        direction TB
+        A_Op["Operador / Bolsista"]
+        A_Gest["Gestor da Incubadora"]
+        A_Gest -->|"herda de"| A_Op
+    end
 
-        %% Relacionamentos include (obrigatorios)
+    subgraph Sistema["Registro de Ações, Evidências e TAGs (V1)"]
+        direction TB
+        UC07(["UC07 - Vincular Evidências Comprobatórias"])
+        UC06(["UC06 - Sugerir Práticas via TAGs"])
+        UC03(["UC03 - Cadastrar e Manter Ação"])
+        UC04(["UC04 - Validar Dados e Prevenir Duplicidade"])
+        UC05(["UC05 - Vincular Práticas-Chave (N:N e Transversalidade)"])
+        UC08(["UC08 - Importar Ações em Lote via CSV"])
+        UC17(["UC17 - Gerenciar Vocabulário de TAGs e Pesos"])
+
+        UC06 -.->|"«extend»"| UC03
+        UC07 -.->|"«extend»"| UC03
         UC03 -.->|"«include»"| UC04
         UC03 -.->|"«include»"| UC05
         UC08 -.->|"«include»"| UC04
         UC08 -.->|"«include»"| UC05
-        UC15 -.->|"«include»"| UC09
-        UC09 -.->|"«include»"| UC10
-        UC09 -.->|"«include»"| UC11
-        UC12 -.->|"«include»"| UC10
+    end
 
-        %% Relacionamentos extend (opcionais/condicionais)
-        UC06 -.->|"«extend»"| UC03
-        UC07 -.->|"«extend»"| UC03
-        UC14 -.->|"«extend»"| UC13
+    subgraph Secundarios["Atores Secundários"]
+        direction TB
+        S_Storage["Armazenamento de Evidências"]
+        S_Neon[("PostgreSQL (Neon)")]
+    end
+
+    A_Op --- UC03
+    A_Op --- UC08
+    A_Gest --- UC17
+
+    UC07 --- S_Storage
+    UC03 --- S_Neon
+    UC08 --- S_Neon
+```
+
+### 3.3. Cálculo de Indicadores, Similaridade, Painéis e Relatórios
+
+```mermaid
+flowchart LR
+    subgraph Atores["Atores Primários"]
+        direction TB
+        A_Aud["Auditor CERNE (Somente Leitura)"]
+        A_User["Usuário Autenticado"]
+        A_Gest["Gestor da Incubadora"]
+        A_Aud -->|"herda de"| A_User
+    end
+
+    subgraph Sistema["Indicadores, Painéis e Relatórios (V1)"]
+        direction TB
+        UC16(["UC16 - Exportar Relatórios Institucionais (PDF/CSV)"])
+        UC15(["UC15 - Consultar Painel, Alertas e Gráfico Radar"])
+        UC11(["UC11 - Validar Cumulatividade e Tríade"])
+        UC09(["UC09 - Calcular Indicadores Atômicos"])
+        UC10(["UC10 - Aplicar Ponderação e Normalização"])
+        UC12(["UC12 - Calcular Matriz de Similaridade (Equação 1)"])
+
         UC16 -.->|"«extend»"| UC15
+        UC15 -.->|"«include»"| UC09
+        UC09 -.->|"«include»"| UC11
+        UC09 -.->|"«include»"| UC10
+        UC12 -.->|"«include»"| UC10
+    end
+
+    S_Neon[("PostgreSQL (Neon)")]
+
+    A_User --- UC15
+    A_Gest --- UC12
+
+    UC15 --- S_Neon
+    UC09 --- S_Neon
+    UC12 --- S_Neon
+```
+
+### 3.4. Gestão de Startups (5 Eixos) e Ciclo Estendido (Pós-V1)
+
+```mermaid
+flowchart LR
+    subgraph Atores["Atores Primários"]
+        direction TB
+        A_Gest["Gestor da Incubadora"]
+        A_Op["Operador / Bolsista"]
+        A_Gest -->|"herda de"| A_Op
+    end
+
+    subgraph Startups["Startups e Monitoramento (V1)"]
+        direction TB
+        UC13(["UC13 - Gerenciar Startups e PDE"])
+        UC14(["UC14 - Registrar Monitoramento nos 5 Eixos"])
+        UC14 -.->|"«extend»"| UC13
+    end
+
+    subgraph PosV1["Ciclo Estendido (Pós-V1)"]
+        direction TB
+        UC06(["UC06 - Sugerir Práticas via TAGs (V1)"])
+        UC18(["UC18 - Classificação por Rede Neural e Análise Preditiva"])
+        UC19(["UC19 - Operar Módulos Avançados, MAKERBot e Multi-Incubadora"])
         UC18 -.->|"«extend»"| UC06
     end
 
-    %% Atores Secundarios
-    subgraph AtoresSecundarios["Atores Secundários"]
+    subgraph Secundarios["Atores Secundários"]
         direction TB
         S_Neon[("PostgreSQL (Neon)")]
-        S_Storage["Armazenamento de Evidências"]
         S_Ext["Serviços Externos (Google Agenda / E-mail)"]
     end
 
-    %% Associacoes Atores Primarios -> Casos de Uso
-    A_User --- UC01
-    A_User --- UC15
-    A_Op --- UC03
-    A_Op --- UC08
-    A_Op --- UC19
-    A_Gest --- UC12
     A_Gest --- UC13
-    A_Gest --- UC17
     A_Gest --- UC18
-    A_Admin --- UC02
+    A_Op --- UC19
 
-    %% Associacoes Casos de Uso -> Atores Secundarios
-    UC02 --- S_Neon
-    UC03 --- S_Neon
-    UC08 --- S_Neon
-    UC09 --- S_Neon
-    UC12 --- S_Neon
     UC13 --- S_Neon
-    UC15 --- S_Neon
-    UC07 --- S_Storage
     UC19 --- S_Ext
 ```
 
